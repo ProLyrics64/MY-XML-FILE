@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="or-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mo Files</title>
+<style>
+:root{color-scheme:light;--bg:#eef3f8;--card:#fff;--ink:#142033;--mut:#56647a;--acc:#1d4ed8;--on:#fff;--line:#cfd9e6}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1826;--card:#19253a;--ink:#eaf0f8;--mut:#9fb0c8;--acc:#8ab4ff;--on:#0f1826;--line:#2c3c58}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:24px 16px}
+h1{margin:0 0 4px}p{color:var(--mut);margin:0 0 16px}
+input{box-sizing:border-box;width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+ul{list-style:none;padding:0}
+li{display:flex;gap:12px;align-items:center;background:var(--card);border-bottom:1px solid var(--line);padding:12px}
+li div{flex:1;min-width:0;overflow-wrap:anywhere}
+small{display:block;color:var(--mut)}
+a{background:var(--acc);color:var(--on);text-decoration:none;padding:8px 14px;border-radius:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Mo Files</h1>
+<p>File bachhi “Download” dabantu.</p>
+<p>Video bhala lagile Like karantu au channel ku Subscribe karantu. Download pain eha jaruri nuhen.</p>
+<p><a id="sub" target="_blank" rel="noopener">Subscribe</a> <a id="like" target="_blank" rel="noopener" hidden>Video Like</a></p>
+<input id="q" type="search" placeholder="File nama khojantu" aria-label="File khojantu">
+<p id="msg" role="status">File load heuchi…</p>
+<ul id="list"></ul>
+</main>
+<script>
+const owner = location.hostname.split('.')[0];
+const repo = location.pathname.split('/')[1] || location.hostname;
+const q = document.getElementById('q'), list = document.getElementById('list'), msg = document.getElementById('msg');
+let files = [];
+// Ethire apananka channel link lekhantu
+const CHANNEL = 'https://www.youtube.com/@pro_lyrics_64';
+const params = new URLSearchParams(location.search);
+document.getElementById('sub').href = CHANNEL + '?sub_confirmation=1';
+const v = params.get('v');
+if (v) { const l = document.getElementById('like'); l.href = 'https://youtu.be/' + encodeURIComponent(v); l.hidden = false; }
+q.value = params.get('file') || '';
+const size = b => b < 1048576 ? Math.ceil(b / 1024) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+function show() {
+  const found = files.filter(f => f.name.toLowerCase().includes(q.value.toLowerCase()));
+  list.replaceChildren(...found.map(f => {
+    const li = document.createElement('li'), d = document.createElement('div'),
+      s = document.createElement('small'), a = document.createElement('a');
+    s.textContent = size(f.size);
+    d.append(f.name, s);
+    a.textContent = 'Download';
+    a.href = 'files/' + encodeURIComponent(f.name);
+    a.download = f.name;
+    li.append(d, a);
+    return li;
+  }));
+  msg.textContent = found.length ? '' : 'Kounasi file milila nahin.';
+}
+fetch(`https://api.github.com/repos/${owner}/${repo}/contents/files`)
+  .then(r => { if (!r.ok) throw r.status; return r.json(); })
+  .then(d => { files = d.filter(f => f.type === 'file'); q.oninput = show; show(); })
+  .catch(() => msg.textContent = 'File list load hela nahin. Kichhi samay pare puni kholantu.');
+</script>
+</body>
+</html>
